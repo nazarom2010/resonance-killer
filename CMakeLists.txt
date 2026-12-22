@@ -24,6 +24,7 @@ juce_add_plugin(ResonanceKiller
     IS_MIDI_EFFECT FALSE
     COPY_PLUGIN_AFTER_BUILD TRUE
 )
+juce_generate_juce_header(ResonanceKiller)
 
 target_sources(ResonanceKiller PRIVATE
     Source/PluginProcessor.cpp
