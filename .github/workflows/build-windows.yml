@@ -1,0 +1,33 @@
+name: Build RESONANCE KILLER
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S . -B build -A x64
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Package VST3
+        shell: pwsh
+        run: |
+          $plugin = Get-ChildItem build -Filter "RESONANCE KILLER.vst3" -Directory -Recurse | Select-Object -First 1
+          if (-not $plugin) { throw "VST3 plugin not found" }
+          Compress-Archive -Path $plugin.FullName -DestinationPath RESONANCE_KILLER_Windows_VST3.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RESONANCE_KILLER_Windows_VST3
+          path: RESONANCE_KILLER_Windows_VST3.zip
